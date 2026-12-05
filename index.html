@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCANA NOCTIS — Индивидуальные расклады Таро</title>
+
+    <!-- Шрифты Google Fonts: Cormorant Garamond для заголовков и Montserrat для текста -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Минималистичные векторные иконки Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS через CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Конфигурация палитры и шрифтов -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#1b1211',   // Основной фон (Obsidian Soil)
+                        bloodwood: '#22040d',  // Акцентный темный (Bloodwood)
+                        witchroot: '#402533',  // Дополнительный (Witch's Root)
+                        parchment: '#f3e5dc'   // Светло-бежевый текст
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Базовые стили и мистическая атмосфера */
+        body {
+            background-color: #1b1211;
+            color: #f3e5dc;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Ненавязчивая зернистая текстура поверх фона */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Стиль Squircle (мягкий квадрат с закруглением ~26%) для иконок */
+        .squircle {
+            border-radius: 26%;
+            background: linear-gradient(145deg, rgba(64, 37, 51, 0.65), rgba(34, 4, 13, 0.92));
+            border: 1px solid rgba(243, 229, 220, 0.14);
+            box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(243, 229, 220, 0.12);
+        }
+
+        /* Готические карточки услуг с мягкой глубиной */
+        .tarot-card {
+            background: linear-gradient(165deg, rgba(34, 4, 13, 0.82) 0%, rgba(27, 18, 17, 0.94) 100%);
+            border: 1px solid rgba(64, 37, 51, 0.65);
+            backdrop-filter: blur(12px);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .tarot-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(243, 229, 220, 0.32);
+            box-shadow: 0 18px 38px -12px rgba(64, 37, 51, 0.55);
+        }
+
+        /* Подсветка выбранного расклада при клике */
+        .tarot-card.is-selected {
+            border-color: rgba(243, 229, 220, 0.65);
+            box-shadow: 0 0 0 1px rgba(243, 229, 220, 0.25), 0 20px 42px -12px rgba(64, 37, 51, 0.75);
+        }
+
+        /* Декоративный разделитель с ромбом */
+        .mystic-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .mystic-divider::before,
+        .mystic-divider::after {
+            content: "";
+            height: 1px;
+            width: 64px;
+            background: linear-gradient(90deg, transparent, rgba(243, 229, 220, 0.28), transparent);
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1b1211;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #402533;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-witchroot selection:text-parchment">
+
+    <!-- Текстура мистического шума -->
+    <div class="noise-overlay" aria-hidden="true"></div>
+
+    <!-- Фоновые градиентные пятна -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10" aria-hidden="true">
+        <div class="absolute -top-28 -left-28 w-96 h-96 rounded-full bg-witchroot/30 blur-[125px]"></div>
+        <div class="absolute top-1/3 -right-32 w-[30rem] h-[30rem] rounded-full bg-bloodwood/85 blur-[135px]"></div>
+        <div class="absolute -bottom-36 left-1/4 w-[28rem] h-[28rem] rounded-full bg-witchroot/25 blur-[130px]"></div>
+    </div>
+
+    <!-- ================= 1. HEADER (ШАПКА) ================= -->
+    <header class="sticky top-0 z-30 border-b border-witchroot/45 bg-obsidian/80 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+            <!-- Текстовый логотип -->
+            <a href="#" class="font-serif text-2xl sm:text-3xl tracking-wider font-semibold text-parchment uppercase select-none">
+                ARCANA <span class="italic font-normal text-parchment/80">NOCTIS</span>
+            </a>
+
+            <!-- Прямая ссылка на Telegram @iolimka -->
+            <a
+                href="https://t.me/iolimka"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-bloodwood/90 hover:bg-witchroot/65 border border-witchroot/70 text-parchment text-sm font-medium transition-all duration-300"
+            >
+                <i class="ph ph-telegram-logo text-lg text-parchment"></i>
+                <span>@iolimka</span>
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <!-- ================= 2. HERO SECTION (ГЛАВНЫЙ ЭКРАН) ================= -->
+        <section class="relative pt-16 pb-20 sm:pt-24 sm:pb-28 px-4 sm:px-6">
+            <div class="max-w-4xl mx-auto text-center">
+                <!-- Надзаголовок -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-bloodwood/80 border border-witchroot/60 text-xs sm:text-sm text-parchment/80 tracking-widest uppercase mb-7">
+                    <i class="ph ph-moon-stars text-parchment/75"></i>
+                    <span>Индивидуальные расклады Таро</span>
+                </div>
+
+                <!-- Главный заголовок -->
+                <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-semibold leading-[1.08] tracking-tight text-parchment mb-6">
+                    Раскрой тайны своей судьбы в <span class="italic font-normal text-parchment/85">свете арканов</span>
+                </h1>
+
+                <!-- Подзаголовок -->
+                <p class="max-w-2xl mx-auto text-base sm:text-lg text-parchment/75 font-light leading-relaxed mb-10">
+                    Каждый расклад выполняется вручную и строго индивидуально под ваш запрос — без шаблонов и общих фраз. Честный взгляд на ситуацию, скрытые мотивы и возможные сценарии будущего.
+                </p>
+
+                <!-- Кнопка плавного скролла к каталогу -->
+                <a
+                    href="#catalog"
+                    class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-witchroot hover:bg-witchroot/80 text-parchment font-medium tracking-wide border border-parchment/20 shadow-lg shadow-bloodwood/60 transition-all duration-300 hover:-translate-y-0.5"
+                >
+                    <span>Выбрать расклад</span>
+                    <i class="ph ph-arrow-down text-lg"></i>
+                </a>
+
+                <!-- Мистический разделитель -->
+                <div class="mystic-divider mt-14 text-parchment/45">
+                    <i class="ph ph-diamond text-sm"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. КАТАЛОГ УСЛУГ ================= -->
+        <section id="catalog" class="py-16 sm:py-24 px-4 sm:px-6 border-t border-witchroot/35">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-parchment mb-4">
+                        Расклады на заказ
+                    </h2>
+                    <p class="text-sm sm:text-base text-parchment/70 font-light">
+                        Выберите расклад под ваш текущий вопрос и добавьте его в корзину. Можно заказать сразу несколько направлений.
+                    </p>
+                </div>
+
+                <!-- Сетка карточек (заполняется через JS) -->
+                <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
+            </div>
+        </section>
+
+        <!-- ================= 4. БЛОК "КАК ЭТО РАБОТАЕТ" ================= -->
+        <section class="py-16 sm:py-24 px-4 sm:px-6 bg-bloodwood/40 border-t border-witchroot/35">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-parchment mb-4">
+                        Как это работает
+                    </h2>
+                    <p class="text-sm sm:text-base text-parchment/70 font-light">
+                        Четыре спокойных шага от выбора расклада до получения разбора в личном чате.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+                    <!-- Шаг 1 -->
+                    <div class="p-6 rounded-3xl bg-obsidian/65 border border-witchroot/45 flex flex-col">
+                        <div class="squircle w-14 h-14 flex items-center justify-center mb-5 text-parchment">
+                            <i class="ph ph-cards text-2xl"></i>
+                        </div>
+                        <span class="text-xs uppercase tracking-widest text-parchment/50 mb-1">Шаг 01</span>
+                        <h3 class="font-serif text-2xl font-semibold text-parchment mb-2">Выбираете расклад</h3>
+                        <p class="text-sm text-parchment/70 font-light leading-relaxed">
+                            Нажмите «Заказать расклад» на подходящей карточке — откроется чат в Telegram с готовым текстом.
+                        </p>
+                    </div>
+
+                    <!-- Шаг 2 -->
+                    <div class="p-6 rounded-3xl bg-obsidian/65 border border-witchroot/45 flex flex-col">
+                        <div class="squircle w-14 h-14 flex items-center justify-center mb-5 text-parchment">
+                            <i class="ph ph-credit-card text-2xl"></i>
+                        </div>
+                        <span class="text-xs uppercase tracking-widest text-parchment/50 mb-1">Шаг 02</span>
+                        <h3 class="font-serif text-2xl font-semibold text-parchment mb-2">Уточняете детали и оплачиваете</h3>
+                        <p class="text-sm text-parchment/70 font-light leading-relaxed">
+                            Мы уточняем ваш запрос, имена и даты рождения, после чего вы вносите оплату.
+                        </p>
+                    </div>
+
+                    <!-- Шаг 3 -->
+                    <div class="p-6 rounded-3xl bg-obsidian/65 border border-witchroot/45 flex flex-col">
+                        <div class="squircle w-14 h-14 flex items-center justify-center mb-5 text-parchment">
+                            <i class="ph ph-sparkle text-2xl"></i>
+                        </div>
+                        <span class="text-xs uppercase tracking-widest text-parchment/50 mb-1">Шаг 03</span>
+                        <h3 class="font-serif text-2xl font-semibold text-parchment mb-2">Я делаю расклад</h3>
+                        <p class="text-sm text-parchment/70 font-light leading-relaxed">
+                            Я настраиваюсь на вашу ситуацию, выкладываю карты и подробно разбираю каждый аркан.
+                        </p>
+                    </div>
+
+                    <!-- Шаг 4 -->
+                    <div class="p-6 rounded-3xl bg-obsidian/65 border border-witchroot/45 flex flex-col">
+                        <div class="squircle w-14 h-14 flex items-center justify-center mb-5 text-parchment">
+                            <i class="ph ph-paper-plane-tilt text-2xl"></i>
+                        </div>
+                        <span class="text-xs uppercase tracking-widest text-parchment/50 mb-1">Шаг 04</span>
+                        <h3 class="font-serif text-2xl font-semibold text-parchment mb-2">Получаете ответ в Telegram</h3>
+                        <p class="text-sm text-parchment/70 font-light leading-relaxed">
+                            Вы получаете фото расклада и развернутую трактовку прямо в личных сообщениях Telegram.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= 5. ФУТЕР ================= -->
+    <footer class="py-12 px-4 sm:px-6 border-t border-witchroot/45 bg-obsidian">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="text-center sm:text-left">
+                <span class="font-serif text-2xl tracking-wider font-semibold text-parchment uppercase block mb-1">
+                    ARCANA NOCTIS
+                </span>
+                <p class="text-xs text-parchment/55">
+                    © 2026 ARCANA NOCTIS. Все права защищены. Расклады носят консультативный характер.
+                </p>
+            </div>
+
+            <a
+                id="footer-telegram-link"
+                href="https://t.me/iolimka"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-bloodwood hover:bg-witchroot/60 border border-witchroot/65 text-sm text-parchment transition-colors"
+            >
+                <span class="squircle w-8 h-8 inline-flex items-center justify-center">
+                    <i class="ph ph-telegram-logo text-base"></i>
+                </span>
+                <span>Telegram @iolimka</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        /* =====================================================================
+         * НАСТРОЙКИ САЙТА (легко редактируйте значения под себя)
+         * ===================================================================== */
+
+        // Никнейм в Telegram без знака @
+        const TELEGRAM_USERNAME = "iolimka";
+
+        // Валюта для отображения цен
+        const CURRENCY = "грн";
+
+        // Список раскладов (можно менять названия, описания, цены и иконки Phosphor)
+        const SERVICES = [
+            {
+                id: "love",
+                title: "На любовь и отношения",
+                description: "Глубокий анализ чувств партнера, скрытых мотивов, точек напряжения и развития пары в ближайшие месяцы.",
+                price: 250,
+                icon: "ph-heart"
+            },
+            {
+                id: "career",
+                title: "На успех и карьеру",
+                description: "Разбор профессиональных перспектив, смены работы, реализации потенциала и скрытых возможностей роста.",
+                price: 200,
+                icon: "ph-compass"
+            },
+            {
+                id: "finance",
+                title: "На финансовое благополучие",
+                description: "Диагностика денежного потока: что тормозит доход, где открываются новые источники средств и на что опереться.",
+                price: 200,
+                icon: "ph-coins"
+            },
+            {
+                id: "future",
+                title: "Общий расклад на будущее",
+                description: "Ключевые события, перемены и энергии периода по основным сферам жизни с напутствием карт.",
+                price: 300,
+                icon: "ph-eye"
+            },
+            {
+                id: "choice",
+                title: "Выбор из двух путей",
+                description: "Сравнение двух решений: плюсы, риски и вероятный исход каждого варианта, чтобы выбрать уверенно.",
+                price: 150,
+                icon: "ph-signpost"
+            },
+            {
+                id: "state",
+                title: "Диагностика состояния",
+                description: "Разбор внутреннего ресурса, эмоциональной усталости и блоков, мешающих двигаться вперед в своем темпе.",
+                price: 150,
+                icon: "ph-moon"
+            },
+            {
+                id: "qa",
+                title: "Вопрос-ответ",
+                description: "Точный ответ карт на один конкретный вопрос на любую тему.",
+                price: 100,
+                icon: "ph-chat-circle-dots"
+            }
+        ];
+
+        /* =====================================================================
+         * ЛОГИКА КАТАЛОГА И ПРЯМОГО ЗАКАЗА В TELEGRAM
+         * ===================================================================== */
+
+        const servicesGrid = document.getElementById("services-grid");
+        const footerTelegramLink = document.getElementById("footer-telegram-link");
+        let selectedServiceId = null;
+
+        // Синхронизируем ссылку в футере с TELEGRAM_USERNAME
+        if (footerTelegramLink) {
+            footerTelegramLink.href = `https://t.me/${TELEGRAM_USERNAME}`;
+        }
+
+        // Форматирование стоимости
+        function formatPrice(amount) {
+            return `${amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ${CURRENCY}`;
+        }
+
+        // Отрисовка карточек каталога с кнопкой «Заказать расклад» снизу
+        function renderCatalog() {
+            servicesGrid.innerHTML = SERVICES.map((service) => {
+                const isSelected = service.id === selectedServiceId;
+                return `
+                    <article
+                        id="card-${service.id}"
+                        class="tarot-card ${isSelected ? "is-selected" : ""} rounded-3xl p-7 flex flex-col justify-between"
+                    >
+                        <div>
+                            <div class="squircle w-14 h-14 flex items-center justify-center mb-6 text-parchment">
+                                <i class="ph ${service.icon} text-2xl"></i>
+                            </div>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-parchment mb-3 leading-snug">
+                                ${service.title}
+                            </h3>
+                            <p class="text-sm text-parchment/70 font-light leading-relaxed mb-7">
+                                ${service.description}
+                            </p>
+                        </div>
+
+                        <div class="pt-5 border-t border-witchroot/45 flex flex-col gap-4">
+                            <div class="flex items-baseline justify-between gap-4">
+                                <span class="text-xs uppercase tracking-wider text-parchment/55">Стоимость</span>
+                                <span class="font-serif text-2xl font-semibold text-parchment">
+                                    ${formatPrice(service.price)}
+                                </span>
+                            </div>
+
+                            <button
+                                type="button"
+                                onclick="orderService('${service.id}')"
+                                class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-witchroot/85 hover:bg-witchroot text-parchment text-sm font-medium border border-parchment/20 transition-all active:scale-[0.98]"
+                            >
+                                <i class="ph ph-telegram-logo text-lg"></i>
+                                <span>Заказать расклад</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        // Подсветка выбранного расклада и переход в Telegram с готовым сообщением
+        function orderService(serviceId) {
+            const service = SERVICES.find((item) => item.id === serviceId);
+            if (!service) return;
+
+            selectedServiceId = service.id;
+            renderCatalog();
+
+            const priceText = formatPrice(service.price);
+            const message = [
+                "Здравствуйте! Хочу заказать расклад Таро:",
+                `Расклад: ${service.title}`,
+                `Стоимость: ${priceText}`
+            ].join("\n");
+
+            const telegramUrl = `https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(message)}`;
+            window.open(telegramUrl, "_blank", "noopener,noreferrer");
+        }
+
+        // Первичная инициализация
+        renderCatalog();
+    </script>
+</body>
+</html>
